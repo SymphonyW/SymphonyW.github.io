@@ -2,11 +2,11 @@
 <html lang="zh-cn" dir="ltr">
 <head>
     <meta charset='utf-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="面向已经学过 Docker 的读者，从概念映射、本地集群、Deployment、Service、ConfigMap、Secret、Ingress、发布回滚和排错开始系统入门 Kubernetes。">
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程 你已经学过 Docker，说明你已经知道镜像、容器、端口映射、环境变量和日志这些东西。Kubernetes 的入门难点不在于“又多了几个命令”，而在于它把单机容器运行，升级成了面向集群的声明式应用管理。 本文会从 Docker 用户最熟悉的视角切入，带你完成一条完整路径： 学完后你应该能做到 对应能力 看懂 Pod、Deployment、Service、ConfigMap、Secret、Ingress 理解 K8s 核心资源 在本地启动一个 K8s 集群 用 Docker Desktop、kind 或 minikube 做实验 把一个 Nginx 应用部署到集群 编写并应用 YAML 暴露服务并在浏览器访问 使用 Service、port-forward、Ingress 扩缩容、滚动更新、回滚 掌握发布运维基本动作 排查常见错误 用 kubectl describe、logs、exec、events 定位问题 本文不追求把 Kubernetes 的所有概念一次塞完。先把主干跑通，再回头补网络、存储、权限、调度和生产治理，学习效率会高很多。 一、先换脑：Docker 管一台机器，K8s 管一组机器 用 Docker 时，你常常是在一台机器上执行： 1 docker run -d --name web -p 8080:80 -e APP_ENV=prod nginx:alpine 这条命令已经包含了很多信息：用什么镜像、叫什么容器、暴露什么端口、传什么环境变量、后台运行。">
 <title>从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程</title>
 
 <link rel='canonical' href='https://SymphonyW.github.io/zh-cn/p/kubernetes-from-docker/'>
-<link rel="stylesheet" href="/scss/custom.min.876057f2db13b2c37cd2ad3c8f76274ae23bfde09c95ff8d93059f5719a1b1dc.css">
+<link rel="stylesheet" href="/scss/custom.min.165ab1b0055516f5ec93364a6059a26d7535ffbb791adf6bbc2fce4d47b9e250.css">
 <script>
 (() => {
     let preference = 'auto';
@@ -16,12 +16,12 @@
 </script>
 
 <meta property='og:title' content="从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程">
-<meta property='og:description' content="面向已经学过 Docker 的读者，从概念映射、本地集群、Deployment、Service、ConfigMap、Secret、Ingress、发布回滚和排错开始系统入门 Kubernetes。">
+<meta property='og:description' content="从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程 你已经学过 Docker，说明你已经知道镜像、容器、端口映射、环境变量和日志这些东西。Kubernetes 的入门难点不在于“又多了几个命令”，而在于它把单机容器运行，升级成了面向集群的声明式应用管理。 本文会从 Docker 用户最熟悉的视角切入，带你完成一条完整路径： 学完后你应该能做到 对应能力 看懂 Pod、Deployment、Service、ConfigMap、Secret、Ingress 理解 K8s 核心资源 在本地启动一个 K8s 集群 用 Docker Desktop、kind 或 minikube 做实验 把一个 Nginx 应用部署到集群 编写并应用 YAML 暴露服务并在浏览器访问 使用 Service、port-forward、Ingress 扩缩容、滚动更新、回滚 掌握发布运维基本动作 排查常见错误 用 kubectl describe、logs、exec、events 定位问题 本文不追求把 Kubernetes 的所有概念一次塞完。先把主干跑通，再回头补网络、存储、权限、调度和生产治理，学习效率会高很多。 一、先换脑：Docker 管一台机器，K8s 管一组机器 用 Docker 时，你常常是在一台机器上执行： 1 docker run -d --name web -p 8080:80 -e APP_ENV=prod nginx:alpine 这条命令已经包含了很多信息：用什么镜像、叫什么容器、暴露什么端口、传什么环境变量、后台运行。">
 <meta property='og:url' content='https://SymphonyW.github.io/zh-cn/p/kubernetes-from-docker/'>
 <meta property='og:site_name' content='Snow'>
 <meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Kubernetes' /><meta property='article:tag' content='K8s' /><meta property='article:tag' content='Docker' /><meta property='article:tag' content='DevOps' /><meta property='article:tag' content='Cloud Native' /><meta property='article:published_time' content='2026-08-08T18:32:47&#43;08:00'/><meta property='article:modified_time' content='2026-08-08T18:32:47&#43;08:00'/><meta property='og:image' content='https://SymphonyW.github.io/zh-cn/p/kubernetes-from-docker/bg.png' />
 <meta name="twitter:title" content="从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程">
-<meta name="twitter:description" content="面向已经学过 Docker 的读者，从概念映射、本地集群、Deployment、Service、ConfigMap、Secret、Ingress、发布回滚和排错开始系统入门 Kubernetes。"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程 你已经学过 Docker，说明你已经知道镜像、容器、端口映射、环境变量和日志这些东西。Kubernetes 的入门难点不在于“又多了几个命令”，而在于它把单机容器运行，升级成了面向集群的声明式应用管理。 本文会从 Docker 用户最熟悉的视角切入，带你完成一条完整路径： 学完后你应该能做到 对应能力 看懂 Pod、Deployment、Service、ConfigMap、Secret、Ingress 理解 K8s 核心资源 在本地启动一个 K8s 集群 用 Docker Desktop、kind 或 minikube 做实验 把一个 Nginx 应用部署到集群 编写并应用 YAML 暴露服务并在浏览器访问 使用 Service、port-forward、Ingress 扩缩容、滚动更新、回滚 掌握发布运维基本动作 排查常见错误 用 kubectl describe、logs、exec、events 定位问题 本文不追求把 Kubernetes 的所有概念一次塞完。先把主干跑通，再回头补网络、存储、权限、调度和生产治理，学习效率会高很多。 一、先换脑：Docker 管一台机器，K8s 管一组机器 用 Docker 时，你常常是在一台机器上执行： 1 docker run -d --name web -p 8080:80 -e APP_ENV=prod nginx:alpine 这条命令已经包含了很多信息：用什么镜像、叫什么容器、暴露什么端口、传什么环境变量、后台运行。"><meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content='https://SymphonyW.github.io/zh-cn/p/kubernetes-from-docker/bg.png' />
     <link rel="shortcut icon" href="/favicon.ico" />
 
@@ -47,6 +47,12 @@
                     
                     
                     <a href="/zh-cn/post/" aria-current="page">博客</a>
+                
+            
+                
+                    
+                    
+                    <a href="/zh-cn/wandering/">行思录</a>
                 
             
                 
@@ -109,7 +115,7 @@
     <div class="article-details">
     
     <h1 class="article-title">从 Docker 到 Kubernetes：面向 Docker 用户的 K8s 从 0 到 1 教程</h1>
-    <p class="article-subtitle">面向已经学过 Docker 的读者，从概念映射、本地集群、Deployment、Service、ConfigMap、Secret、Ingress、发布回滚和排错开始系统入门 Kubernetes。</p>
+    
     <div class="article-meta">
         
             <time datetime="2026-08-08T18:32:47&#43;08:00">2026 年 08 月 08 日</time>

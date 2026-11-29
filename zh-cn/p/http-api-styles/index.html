@@ -2,11 +2,11 @@
 <html lang="zh-cn" dir="ltr">
 <head>
     <meta charset='utf-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="用订单系统的请求示例和六张示意图，讲清 HTTP API 的基本结构、REST、RPC、JSON-RPC、gRPC、GraphQL、SOAP，以及 SSE、WebSocket、Webhook 的区别与适用场景。">
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="写前后端项目时，经常会遇到这些说法：“这个接口是 RESTful 的”“内部服务走 RPC”“前端用 GraphQL”“结果通过 SSE 流式返回”。它们都在描述程序之间的通信，但描述的并不是同一件事。 要看懂这些名词，可以先抓住三个问题：请求是围绕资源组织，还是围绕动作组织？数据用什么格式表示？结果是一次返回，还是持续传递？ 本文用一个订单系统贯穿讲解：查订单、创建订单、取消订单，以及接收订单状态变化。文中的域名和业务字段都是教学示例，不对应真实服务；除特别说明外，HTTP 示例采用便于阅读的 HTTP/1.1 文本写法，并省略长度等与讲解无关的字段。 先把“格式”分清：设计方式、数据编码、通信方式 严格说，REST、RPC、GraphQL、SOAP 并不是几种平级的“HTTP 数据格式”。日常把它们叫作 API 类型方便交流，但理解原理时，需要拆开来看。 你想知道什么 对应概念 具体例子 接口围绕什么组织 设计思路 REST 围绕资源，RPC 围绕远程方法 客户端如何表达要取的数据 查询语言与执行模型 GraphQL 的字段选择、类型与执行规则 消息遵循什么规则 消息协议、框架 JSON-RPC、SOAP；gRPC 还提供生成代码等配套能力 消息如何传递 通信协议或交互方式 HTTP 请求响应、SSE、WebSocket、Webhook 回调 消息中的数据如何表示 数据格式与编码 JSON、XML、Protocol Buffers 双方如何约定参数和返回值 接口描述与契约 OpenAPI、.proto、GraphQL Schema、WSDL 这些维度可以组合。例如，一个 API 可以采用资源式设计 + HTTP + JSON + OpenAPI 文档；另一个可以采用 RPC 思路 + gRPC + HTTP/2 + Protocol Buffers。JSON-RPC 本身也不绑定 HTTP，可以通过其他通道传递。 其中，JSON 是一种文本数据交换格式，不负责规定 URL、调用方法或错误语义；OpenAPI 则用来描述 HTTP 接口，不能据此判断接口一定符合 REST。JSON 标准、OpenAPI 规范">
 <title>HTTP API 都有哪些设计方式？一文讲清 REST、RPC、GraphQL 与 SOAP</title>
 
 <link rel='canonical' href='https://SymphonyW.github.io/zh-cn/p/http-api-styles/'>
-<link rel="stylesheet" href="/scss/custom.min.876057f2db13b2c37cd2ad3c8f76274ae23bfde09c95ff8d93059f5719a1b1dc.css">
+<link rel="stylesheet" href="/scss/custom.min.165ab1b0055516f5ec93364a6059a26d7535ffbb791adf6bbc2fce4d47b9e250.css">
 <script>
 (() => {
     let preference = 'auto';
@@ -16,12 +16,12 @@
 </script>
 
 <meta property='og:title' content="HTTP API 都有哪些设计方式？一文讲清 REST、RPC、GraphQL 与 SOAP">
-<meta property='og:description' content="用订单系统的请求示例和六张示意图，讲清 HTTP API 的基本结构、REST、RPC、JSON-RPC、gRPC、GraphQL、SOAP，以及 SSE、WebSocket、Webhook 的区别与适用场景。">
+<meta property='og:description' content="写前后端项目时，经常会遇到这些说法：“这个接口是 RESTful 的”“内部服务走 RPC”“前端用 GraphQL”“结果通过 SSE 流式返回”。它们都在描述程序之间的通信，但描述的并不是同一件事。 要看懂这些名词，可以先抓住三个问题：请求是围绕资源组织，还是围绕动作组织？数据用什么格式表示？结果是一次返回，还是持续传递？ 本文用一个订单系统贯穿讲解：查订单、创建订单、取消订单，以及接收订单状态变化。文中的域名和业务字段都是教学示例，不对应真实服务；除特别说明外，HTTP 示例采用便于阅读的 HTTP/1.1 文本写法，并省略长度等与讲解无关的字段。 先把“格式”分清：设计方式、数据编码、通信方式 严格说，REST、RPC、GraphQL、SOAP 并不是几种平级的“HTTP 数据格式”。日常把它们叫作 API 类型方便交流，但理解原理时，需要拆开来看。 你想知道什么 对应概念 具体例子 接口围绕什么组织 设计思路 REST 围绕资源，RPC 围绕远程方法 客户端如何表达要取的数据 查询语言与执行模型 GraphQL 的字段选择、类型与执行规则 消息遵循什么规则 消息协议、框架 JSON-RPC、SOAP；gRPC 还提供生成代码等配套能力 消息如何传递 通信协议或交互方式 HTTP 请求响应、SSE、WebSocket、Webhook 回调 消息中的数据如何表示 数据格式与编码 JSON、XML、Protocol Buffers 双方如何约定参数和返回值 接口描述与契约 OpenAPI、.proto、GraphQL Schema、WSDL 这些维度可以组合。例如，一个 API 可以采用资源式设计 + HTTP + JSON + OpenAPI 文档；另一个可以采用 RPC 思路 + gRPC + HTTP/2 + Protocol Buffers。JSON-RPC 本身也不绑定 HTTP，可以通过其他通道传递。 其中，JSON 是一种文本数据交换格式，不负责规定 URL、调用方法或错误语义；OpenAPI 则用来描述 HTTP 接口，不能据此判断接口一定符合 REST。JSON 标准、OpenAPI 规范">
 <meta property='og:url' content='https://SymphonyW.github.io/zh-cn/p/http-api-styles/'>
 <meta property='og:site_name' content='Snow'>
 <meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='HTTP' /><meta property='article:tag' content='API' /><meta property='article:tag' content='REST' /><meta property='article:tag' content='RPC' /><meta property='article:tag' content='GraphQL' /><meta property='article:tag' content='后端' /><meta property='article:published_time' content='2026-10-22T10:00:00&#43;08:00'/><meta property='article:modified_time' content='2026-10-22T10:00:00&#43;08:00'/><meta property='og:image' content='https://SymphonyW.github.io/zh-cn/p/http-api-styles/bg.png' />
 <meta name="twitter:title" content="HTTP API 都有哪些设计方式？一文讲清 REST、RPC、GraphQL 与 SOAP">
-<meta name="twitter:description" content="用订单系统的请求示例和六张示意图，讲清 HTTP API 的基本结构、REST、RPC、JSON-RPC、gRPC、GraphQL、SOAP，以及 SSE、WebSocket、Webhook 的区别与适用场景。"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="写前后端项目时，经常会遇到这些说法：“这个接口是 RESTful 的”“内部服务走 RPC”“前端用 GraphQL”“结果通过 SSE 流式返回”。它们都在描述程序之间的通信，但描述的并不是同一件事。 要看懂这些名词，可以先抓住三个问题：请求是围绕资源组织，还是围绕动作组织？数据用什么格式表示？结果是一次返回，还是持续传递？ 本文用一个订单系统贯穿讲解：查订单、创建订单、取消订单，以及接收订单状态变化。文中的域名和业务字段都是教学示例，不对应真实服务；除特别说明外，HTTP 示例采用便于阅读的 HTTP/1.1 文本写法，并省略长度等与讲解无关的字段。 先把“格式”分清：设计方式、数据编码、通信方式 严格说，REST、RPC、GraphQL、SOAP 并不是几种平级的“HTTP 数据格式”。日常把它们叫作 API 类型方便交流，但理解原理时，需要拆开来看。 你想知道什么 对应概念 具体例子 接口围绕什么组织 设计思路 REST 围绕资源，RPC 围绕远程方法 客户端如何表达要取的数据 查询语言与执行模型 GraphQL 的字段选择、类型与执行规则 消息遵循什么规则 消息协议、框架 JSON-RPC、SOAP；gRPC 还提供生成代码等配套能力 消息如何传递 通信协议或交互方式 HTTP 请求响应、SSE、WebSocket、Webhook 回调 消息中的数据如何表示 数据格式与编码 JSON、XML、Protocol Buffers 双方如何约定参数和返回值 接口描述与契约 OpenAPI、.proto、GraphQL Schema、WSDL 这些维度可以组合。例如，一个 API 可以采用资源式设计 + HTTP + JSON + OpenAPI 文档；另一个可以采用 RPC 思路 + gRPC + HTTP/2 + Protocol Buffers。JSON-RPC 本身也不绑定 HTTP，可以通过其他通道传递。 其中，JSON 是一种文本数据交换格式，不负责规定 URL、调用方法或错误语义；OpenAPI 则用来描述 HTTP 接口，不能据此判断接口一定符合 REST。JSON 标准、OpenAPI 规范"><meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content='https://SymphonyW.github.io/zh-cn/p/http-api-styles/bg.png' />
     <link rel="shortcut icon" href="/favicon.ico" />
 
@@ -47,6 +47,12 @@
                     
                     
                     <a href="/zh-cn/post/" aria-current="page">博客</a>
+                
+            
+                
+                    
+                    
+                    <a href="/zh-cn/wandering/">行思录</a>
                 
             
                 
@@ -109,7 +115,7 @@
     <div class="article-details">
     
     <h1 class="article-title">HTTP API 都有哪些设计方式？一文讲清 REST、RPC、GraphQL 与 SOAP</h1>
-    <p class="article-subtitle">用订单系统的请求示例和六张示意图，讲清 HTTP API 的基本结构、REST、RPC、JSON-RPC、gRPC、GraphQL、SOAP，以及 SSE、WebSocket、Webhook 的区别与适用场景。</p>
+    
     <div class="article-meta">
         
             <time datetime="2026-10-22T10:00:00&#43;08:00">2026 年 10 月 22 日</time>
